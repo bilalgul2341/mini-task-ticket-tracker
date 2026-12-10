@@ -1,5 +1,6 @@
 """FastAPI endpoints for the ticket tracker."""
 
+from contextlib import asynccontextmanager
 from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Query, Response, status
@@ -8,12 +9,13 @@ from app import db
 from app.schemas import Priority, Status, TicketCreate, TicketRead, TicketUpdate
 
 
-app = FastAPI(title="Mini Task/Ticket Tracker", version="1.0.0")
-
-
-@app.on_event("startup")
-def initialize_database() -> None:
+@asynccontextmanager
+async def lifespan(_: FastAPI):
     db.init_db()
+    yield
+
+
+app = FastAPI(title="Mini Task/Ticket Tracker", version="1.0.0", lifespan=lifespan)
 
 
 @app.get("/health")
