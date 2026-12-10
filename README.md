@@ -42,7 +42,7 @@ streamlit run ui/streamlit_app.py
 pytest -v
 ```
 
-Tests use a fresh SQLite database inside `tmp_path`, so they never read or write the local `tickets.db`.
+Tests use a fresh SQLite database inside `tmp_path`, so they never read or write the local `tickets.db`. They verify create/list/update behavior, invalid Pydantic input, missing-ticket `404`, health output, and filters.
 
 ## API overview
 
