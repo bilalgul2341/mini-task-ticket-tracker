@@ -46,18 +46,10 @@ def create_ticket(ticket: TicketCreate, db_path: str | Path | None = None) -> di
     return _ticket(row)
 
 
-def list_tickets(db_path: str | Path | None = None, *, status: str | None = None, priority: str | None = None) -> list[dict[str, Any]]:
-    query = "SELECT * FROM tickets WHERE 1 = 1"
-    params: list[str] = []
-    if status is not None:
-        query += " AND status = ?"
-        params.append(status)
-    if priority is not None:
-        query += " AND priority = ?"
-        params.append(priority)
-    query += " ORDER BY id DESC"
+def list_tickets(db_path: str | Path | None = None) -> list[dict[str, Any]]:
+    query = "SELECT * FROM tickets ORDER BY id DESC"
     with get_connection(db_path) as connection:
-        return [_ticket(row) for row in connection.execute(query, params).fetchall()]
+        return [_ticket(row) for row in connection.execute(query).fetchall()]
 
 
 def update_ticket(ticket_id: int, update: TicketUpdate, db_path: str | Path | None = None) -> dict[str, Any] | None:

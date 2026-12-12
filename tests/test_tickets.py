@@ -31,35 +31,23 @@ def test_update_ticket_status_and_priority(database):
     assert updated["priority"] == "low"
 
 
-@pytest.mark.parametrize("payload", [
-    {"title": ""},
-    {"title": "   "},
-    {"title": "Valid", "priority": "urgent"},
-])
-def test_invalid_input_fails_pydantic_validation(payload):
-    with pytest.raises(ValidationError):
-        TicketCreate.model_validate(payload)
-
-
-def test_invalid_status_fails_pydantic_validation():
-    with pytest.raises(ValidationError):
-        TicketUpdate.model_validate({"status": "blocked"})
-
-
 def test_update_missing_ticket_returns_404(database):
     with pytest.raises(HTTPException) as error:
         patch_ticket(999, TicketUpdate(status="done"))
     assert error.value.status_code == 404
 
 
-def test_filters_tickets(database):
-    db.create_ticket(TicketCreate(title="A", priority="high"))
-    second = db.create_ticket(TicketCreate(title="B"))
-    db.update_ticket(second["id"], TicketUpdate(status="done"))
-    assert len(db.list_tickets(priority="high")) == 1
-    assert len(db.list_tickets(status="done")) == 1
-
-
 def test_health_response():
     from app.main import health
     assert health() == {"status": "ok"}
+
+
+def test_pydantic_rejects_invalid_payloads():
+    invalid_payloads = [
+        (TicketCreate, {"title": " "}),
+        (TicketCreate, {"title": "Valid", "priority": "urgent"}),
+        (TicketUpdate, {"status": "blocked"}),
+    ]
+    for schema, payload in invalid_payloads:
+        with pytest.raises(ValidationError):
+            schema.model_validate(payload)

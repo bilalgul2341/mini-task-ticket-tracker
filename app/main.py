@@ -1,12 +1,10 @@
 """FastAPI endpoints for the ticket tracker."""
 
 from contextlib import asynccontextmanager
-from typing import Annotated
-
-from fastapi import FastAPI, HTTPException, Query, Response, status
+from fastapi import FastAPI, HTTPException, status
 
 from app import db
-from app.schemas import Priority, Status, TicketCreate, TicketRead, TicketUpdate
+from app.schemas import TicketCreate, TicketRead, TicketUpdate
 
 
 @asynccontextmanager
@@ -29,11 +27,8 @@ def create_ticket(ticket: TicketCreate) -> dict:
 
 
 @app.get("/tickets", response_model=list[TicketRead])
-def get_tickets(
-    status_filter: Annotated[Status | None, Query(alias="status")] = None,
-    priority: Priority | None = None,
-) -> list[dict]:
-    return db.list_tickets(status=status_filter, priority=priority)
+def get_tickets() -> list[dict]:
+    return db.list_tickets()
 
 
 @app.patch("/tickets/{ticket_id}", response_model=TicketRead)

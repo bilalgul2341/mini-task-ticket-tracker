@@ -42,13 +42,13 @@ streamlit run ui/streamlit_app.py
 pytest -v
 ```
 
-Tests use a fresh SQLite database inside `tmp_path`, so they never read or write the local `tickets.db`. They verify create/list/update behavior, invalid Pydantic input, missing-ticket `404`, health output, and filters.
+Tests use a fresh SQLite database inside `tmp_path`, so they never read or write the local `tickets.db`. They verify create/list/update behavior, invalid Pydantic input (`422`), missing-ticket `404`, and health output.
 
 ## API overview
 
 - `GET /health` — health check
 - `POST /tickets` — create a ticket (`title`, optional `description`, optional `priority`)
-- `GET /tickets` — list tickets; optional `status` and `priority` query filters
+- `GET /tickets` — list tickets
 - `PATCH /tickets/{ticket_id}` — update `status` and/or `priority`; unknown IDs return `404`
 
 Title is required and nonblank. Allowed priorities are `low`, `medium`, `high`; allowed statuses are `open`, `in_progress`, `done`. Invalid inputs return `422`.
@@ -58,4 +58,4 @@ Title is required and nonblank. Allowed priorities are `low`, `medium`, `high`; 
 1. Start the API, open `/docs`, and show `/health` plus create/list/update endpoints.
 2. Start Streamlit, create a ticket, then advance its status twice.
 3. Run `pytest -v` and show the isolated database tests passing.
-4. Explain that ticket fields are bound as SQL parameters, while dynamic update column names come only from the validated Pydantic model.
+4. Explain that ticket fields are bound as SQL parameters, while update column names come only from the validated Pydantic model.

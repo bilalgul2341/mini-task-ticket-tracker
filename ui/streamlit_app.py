@@ -43,7 +43,7 @@ try:
             col1, col2 = st.columns([3, 1])
             col1.markdown(f"**#{ticket['id']} · {ticket['title']}**")
             col1.write(ticket["description"] or "No description")
-            col1.caption(f"Priority: {ticket['priority']} · Created: {ticket['created_at']}")
+            col1.caption(f"Priority: {ticket['priority']}")
             col2.write(ticket["status"].replace("_", " ").title())
             next_status = {"open": "in_progress", "in_progress": "done", "done": "open"}[ticket["status"]]
             label = "Reopen" if ticket["status"] == "done" else f"Move to {next_status.replace('_', ' ')}"
